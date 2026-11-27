@@ -18,8 +18,8 @@ export default function NotificationsPage() {
   const filtered = items.filter((n) => {
     if (tab === "all") return true;
     if (tab === "mentions") return n.type === "MENTION";
-    if (tab === "posts") return n.type === "COMMENT" || n.type === "REPLY" || n.type === "COMMENT_LIKE";
-    return n.type === "LIKE" || n.type === "SHARE" || n.type === "FOLLOW";
+    if (tab === "posts") return ["COMMENT", "REPLY", "COMMENT_LIKE", "NEW_POST", "READ_REMINDER_24H", "READ_REMINDER_3D"].includes(n.type);
+    return ["LIKE", "SHARE", "FOLLOW", "WRITE_REMINDER", "WRITE_INACTIVE"].includes(n.type);
   });
 
   return (

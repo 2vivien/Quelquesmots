@@ -81,6 +81,21 @@ export const notificationsReadSchema = z.object({
   ids: z.array(shortId).min(1).max(100),
 });
 
+/** Abonnement Web Push : endpoint + clés de chiffrement du navigateur. */
+export const pushSubscriptionSchema = z.object({
+  endpoint: z.string().url().max(2048),
+  keys: z.object({
+    p256dh: z.string().min(20).max(512),
+    auth: z.string().min(10).max(256),
+  }),
+  userAgent: z.string().max(512).optional(),
+});
+
+/** Désabonnement : endpoint exact tel que renvoyé par PushManager. */
+export const pushUnsubscribeSchema = z.object({
+  endpoint: z.string().url().max(2048),
+});
+
 /** Suggestion de tags à partir d'un texte. */
 export const tagsSuggestSchema = z.object({
   text: z.string().trim().min(1).max(5_000),

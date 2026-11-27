@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, MessageCircle, UserPlus, AtSign, Shield, Share2 } from "lucide-react";
+import { Heart, MessageCircle, UserPlus, AtSign, Shield, Share2, Feather, BellRing, BookOpen, PenLine, Hourglass } from "lucide-react";
 import { RelativeTime } from "@/components/ui/RelativeTime";
 import { AuthorAvatar } from "@/features/authors";
-import { useFollow } from "@/features/interactions";
+import { FollowBack } from "./FollowBack";
 import type { NotificationItem, NotificationKind } from "../types/notifications.types";
 
 const ACTION_TEXT: Record<NotificationKind, string> = {
@@ -16,6 +16,11 @@ const ACTION_TEXT: Record<NotificationKind, string> = {
   SHARE: "a partagé votre texte",
   MENTION: "vous a mentionné",
   MODERATION: "décision de modération sur votre texte",
+  NEW_POST: "a publié un nouveau texte — viens le lire",
+  READ_REMINDER_24H: "vous rappelle que vous avez oublié de lire ce texte",
+  READ_REMINDER_3D: "vous rappelle qu'il est temps de lire quelques mots",
+  WRITE_REMINDER: "vous invite à écrire quelques mots aujourd'hui",
+  WRITE_INACTIVE: "remarque que vous n'écrivez plus depuis un moment",
 };
 
 const ICONS: Record<NotificationKind, typeof Heart> = {
@@ -27,6 +32,11 @@ const ICONS: Record<NotificationKind, typeof Heart> = {
   SHARE: Share2,
   MENTION: AtSign,
   MODERATION: Shield,
+  NEW_POST: Feather,
+  READ_REMINDER_24H: BellRing,
+  READ_REMINDER_3D: BookOpen,
+  WRITE_REMINDER: PenLine,
+  WRITE_INACTIVE: Hourglass,
 };
 
 interface NotificationRowProps {
@@ -36,9 +46,12 @@ interface NotificationRowProps {
 
 /** Ligne de notification en carte, avec action « Suivre en retour » pour les abonnements. */
 export function NotificationRow({ item, onRead }: NotificationRowProps) {
-  const href = item.postId
-    ? `/mots/${item.postId}${item.commentId ? `#comment-${item.commentId}` : ""}`
-    : "/notifications";
+  const isWritingReminder = item.type === "WRITE_REMINDER" || item.type === "WRITE_INACTIVE";
+  const href = isWritingReminder
+    ? "/studio"
+    : item.postId
+      ? `/mots/${item.postId}${item.commentId ? `#comment-${item.commentId}` : ""}`
+      : "/notifications";
   const extraActors = item.type === "LIKE" ? Math.max(0, item.actorIds.length - 1) : 0;
   const actionText = extraActors === 0
     ? ACTION_TEXT[item.type]
@@ -72,22 +85,5 @@ export function NotificationRow({ item, onRead }: NotificationRowProps) {
         <span className="shrink-0 rounded-full border-[1.5px] border-bord bg-jaune px-2.5 py-1 text-[11px] font-extrabold text-encre">Nouveau</span>
       ) : null}
     </div>
-  );
-}
-
-/** Bouton « Suivre en retour » branché sur le même hook que le bouton Suivre du profil. */
-function FollowBack({ targetUserId }: { targetUserId: string }) {
-  const { following, isSelf, toggle, pending } = useFollow(targetUserId);
-  if (isSelf) return null;
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      disabled={pending || following}
-      aria-pressed={following}
-      className="shrink-0 rounded-full border-[1.5px] border-bord bg-[#7C5CFF] px-3 py-1.5 text-[12px] font-bold text-white shadow-[2px_2px_0_0_var(--color-encre)] transition-transform active:scale-[0.97] disabled:opacity-60"
-    >
-      {following ? "Suivi" : "Suivre en retour"}
-    </button>
   );
 }

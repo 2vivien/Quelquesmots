@@ -19,7 +19,7 @@ export function BellBadge() {
       <Bell size={18} strokeWidth={1.5} aria-hidden="true" />
       {unreadCount > 0 ? (
         <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-encre-fort px-1 text-[10px] font-medium tabular-nums text-ivoire">
-          {unreadCount}
+          {unreadCount > 99 ? "99+" : unreadCount}
         </span>
       ) : null}
     </Link>

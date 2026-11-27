@@ -4,11 +4,14 @@ import WebSocket from "ws";
 import * as schema from "./schema";
 
 neonConfig.webSocketConstructor = WebSocket;
+// Requêtes isolées (listes, COUNT, exports) en HTTP : aucun WebSocket inactif à couper
+// par le scale-to-zero Neon. Les parcours transactionnels gardent le WebSocket via pool.connect().
+neonConfig.poolQueryViaFetch = true;
 
 const DEFAULT_POOL_MAX = 5;
 
 /** Erreurs transitoires de connexion (démarrage à froid Neon, WS coupé, fetch/résolution). */
-const TRANSIENT_PATTERN = /ETIMEDOUT|ECONNRESET|ECONNREFUSED|EPIPE|ENETUNREACH|EAI_AGAIN|fetch failed|ErrorEvent|connectionterminated|socket hang up|unexpected end of|remote end closed/i;
+const TRANSIENT_PATTERN = /ETIMEDOUT|ECONNRESET|ECONNREFUSED|EPIPE|ENETUNREACH|EAI_AGAIN|fetch failed|ErrorEvent|connection\s*terminated|terminated unexpectedly|connection.*closed|socket hang up|unexpected end of|remote end closed/i;
 
 function isTransientDatabaseError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
@@ -94,9 +97,8 @@ const globalForDatabase = globalThis as typeof globalThis & {
 };
 
 /**
- * Accès PostgreSQL paresseux.
- * Ce module ne se connecte pas à la base à l'import et n'est appelé par aucune
- * route applicative dans cette phase de fondation.
+ * Accès PostgreSQL paresseux : aucune connexion à l'import, ouverte au premier appel.
+ * Les requêtes isolées passent en HTTP (fetch), les transactions en WebSocket.
  */
 export function getDatabase() {
   globalForDatabase.__quelquesMotsDatabase ??= createDatabaseHandle();

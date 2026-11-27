@@ -29,7 +29,11 @@ export const postStatusEnum = pgEnum("post_status", ["DRAFT", "PUBLISHED", "UNDE
 export const commentStatusEnum = pgEnum("comment_status", ["VISIBLE", "HIDDEN_BY_AUTHOR", "HIDDEN_BY_MOD", "DELETED"]);
 export const reactionTypeEnum = pgEnum("reaction_type", ["LIKE", "DISLIKE"]);
 export const tagStatusEnum = pgEnum("tag_status", ["PENDING", "APPROVED", "BLOCKED"]);
-export const notificationTypeEnum = pgEnum("notification_type", ["LIKE", "COMMENT", "REPLY", "SHARE", "MENTION", "MODERATION", "COMMENT_LIKE", "FOLLOW"]);
+export const notificationTypeEnum = pgEnum("notification_type", [
+  "LIKE", "COMMENT", "REPLY", "SHARE", "MENTION", "MODERATION", "COMMENT_LIKE", "FOLLOW",
+  // Notifications PWA : nouvelle publication et relances automatiques.
+  "NEW_POST", "READ_REMINDER_24H", "READ_REMINDER_3D", "WRITE_REMINDER", "WRITE_INACTIVE",
+]);
 export const reportTargetTypeEnum = pgEnum("report_target_type", ["POST", "COMMENT", "USER"]);
 export const reportReasonEnum = pgEnum("report_reason", ["SPAM", "HARASSMENT", "HATE", "DANGER", "OTHER"]);
 export const reportStatusEnum = pgEnum("report_status", ["OPEN", "RESOLVED", "DISMISSED"]);
@@ -271,10 +275,29 @@ export const notifications = pgTable("notifications", {
   commentId: uuid("comment_id").references(() => comments.id, { onDelete: "set null" }),
   postTitle: varchar("post_title", { length: 120 }).notNull().default(""),
   readAt: timestampColumn("read_at"),
+  // Horodatages des relances déjà envoyées pour cette notification (24 h / 3 jours).
+  reminded24hAt: timestampColumn("reminded_24h_at"),
+  reminded3dAt: timestampColumn("reminded_3d_at"),
   createdAt: timestampColumn("created_at").notNull().defaultNow(),
 }, (table) => [
   index("notifications_user_created_idx").on(table.userId, table.createdAt),
   index("notifications_user_unread_idx").on(table.userId, table.readAt).where(sql`${table.readAt} IS NULL`),
+  index("notifications_reminder_24h_idx").on(table.createdAt).where(sql`${table.reminded24hAt} IS NULL`),
+  index("notifications_reminder_3d_idx").on(table.createdAt).where(sql`${table.reminded3dAt} IS NULL`),
+]);
+
+/** Abonnement Web Push d'un appareil (navigateur + endpoint du service push). */
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull(),
+  p256dhKey: text("p256dh_key").notNull(),
+  authKey: text("auth_key").notNull(),
+  userAgent: varchar("user_agent", { length: 512 }).notNull().default(""),
+  createdAt: timestampColumn("created_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("push_subscriptions_endpoint_unique").on(table.endpoint),
+  index("push_subscriptions_user_idx").on(table.userId),
 ]);
 
 export const reports = pgTable("reports", {

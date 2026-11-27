@@ -20,6 +20,10 @@ bun run check
 bun run build
 ```
 
+## PWA et notifications
+
+L'application est installable sur PC, Android, iOS et tablette (manifeste `/manifest.webmanifest`, service worker, page hors-ligne, icônes sur fond blanc). Les lecteurs peuvent activer les notifications : nouveaux textes, rappels de lecture à 24 h et 3 jours, et rappels d'écriture. Voir [la documentation dédiée](docs/PWA_NOTIFICATIONS.md) pour les clés VAPID, le cron et les limites iOS/Android.
+
 ## Configuration
 
 Copier `.env.example` vers `.env.local`, puis renseigner les clés OAuth Google et les secrets de développement requis.

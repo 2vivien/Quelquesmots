@@ -1,0 +1,30 @@
+name: Notifications — relances PWA
+
+# Relances automatiques : lecture oubliée (24 h / 3 jours) et écriture (quotidien / 3 jours).
+# Une fois par heure : chaque relance est dédupliquée côté base (horodatages + fenêtres).
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reminders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ping /api/cron/notifications
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 120 \
+            -H "authorization: Bearer ${CRON_SECRET}" \
+            "https://quelquesmots-2viviens-projects.vercel.app/api/cron/notifications")
+          echo "HTTP status: ${code}"
+          if [ "${code}" != "200" ]; then
+            echo "::error::Relances notifications en échec (HTTP ${code})"
+            exit 1
+          fi
+          echo "Relances notifications OK (HTTP 200)."

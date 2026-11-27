@@ -7,7 +7,12 @@ export type NotificationKind =
   | "MENTION"
   | "MODERATION"
   | "COMMENT_LIKE"
-  | "FOLLOW";
+  | "FOLLOW"
+  | "NEW_POST"
+  | "READ_REMINDER_24H"
+  | "READ_REMINDER_3D"
+  | "WRITE_REMINDER"
+  | "WRITE_INACTIVE";
 
 /** Onglet de filtrage de l'écran Notifications. */
 export type NotificationTab = "all" | "posts" | "mentions" | "interactions";

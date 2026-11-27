@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Archivo_Black } from "next/font/google";
 import { AppProviders } from "@/components/layout/AppProviders";
@@ -25,6 +25,20 @@ const inter = localFont({
 export const metadata: Metadata = {
   title: "Quelques mots — Un espace où les mots restent.",
   description: "Un espace où les mots restent. Plateforme littéraire de textes courts en français.",
+  applicationName: "Quelques mots",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Quelques mots",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     title: "Quelques mots — Un espace où les mots restent.",
     description: "Un espace où les mots restent. Plateforme littéraire de textes courts en français.",
@@ -43,6 +57,13 @@ const archivoBlack = Archivo_Black({
   variable: "--font-archivo",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#F5EDDC",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

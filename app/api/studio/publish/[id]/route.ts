@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/server/auth";
+import { notifyNewPost } from "@/lib/server/notification-events";
 import { getPostById, getSettings, publishPost } from "@/lib/server/repository";
 import { badRequest, notFound, rateLimit, jsonError } from "@/lib/server/http";
 import { countGraphemes } from "@/lib/sanitize";
@@ -46,6 +47,15 @@ export async function POST(
   if (published === "not-found") return notFound("Brouillon introuvable.");
   if (published === "limit") {
     return jsonError(429, "RATE_LIMITED", "Limite quotidienne de publications atteinte. Revenez demain.");
+  }
+  // Broadcast PWA : tous les lecteurs reçoivent le titre du nouveau texte.
+  // Un échec de notification ne doit jamais annuler une publication réussie.
+  if (typeof published === "object") {
+    try {
+      await notifyNewPost(published);
+    } catch (error) {
+      console.error("publish: broadcast des notifications impossible", error);
+    }
   }
   return NextResponse.json({ post: published });
 }

@@ -57,7 +57,7 @@ export function Header() {
                 <Link href="/studio" className="btn-jaune inline-flex !min-h-[36px] !px-3 !py-0 !text-[12px] sm:!min-h-[38px] sm:!px-4 sm:!text-[13px]"><Plus size={16} strokeWidth={2.5} aria-hidden="true" /><span className="hidden xs:inline">Écrire</span></Link>
                 <Link href="/notifications" aria-label={unreadCount > 0 ? `Notifications (${unreadCount} non lues)` : "Notifications"} className="relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-encre bg-ivoire text-encre shadow-[2px_2px_0_0_var(--color-ink-jar)] transition-colors hover:bg-pilule sm:h-10 sm:w-10">
                   <Bell size={17} strokeWidth={2} aria-hidden="true" />
-                  {unreadCount > 0 ? <span className="badge-noir absolute -right-1 -top-1">{unreadCount}</span> : null}
+                  {unreadCount > 0 ? <span className="badge-noir absolute -right-1 -top-1">{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
                 </Link>
                 <UserMenu />
               </>

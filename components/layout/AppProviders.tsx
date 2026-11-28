@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Toaster } from "sonner";
 import { AuthPopup } from "@/features/auth/components/AuthPopup";
-import { PushPermissionPrompt } from "@/components/pwa/PushPermissionPrompt";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
 /**
@@ -22,7 +21,6 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       {children}
       <AuthPopup />
-      <PushPermissionPrompt />
       <ServiceWorkerRegistrar />
       <Toaster position="bottom-center" />
     </QueryClientProvider>

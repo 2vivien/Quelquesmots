@@ -1,3 +1,4 @@
+import { PushPermissionPrompt } from "@/components/pwa/PushPermissionPrompt";
 import { FeedView } from "@/features/feed";
 
 import { serverPostsService } from "@/features/posts/services/posts.server";
@@ -18,5 +19,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     viewerId: null,
   });
 
-  return <FeedView initialTheme={themeId ?? ""} initialPage={initialPage} />;
+  return (
+    <>
+      <FeedView initialTheme={themeId ?? ""} initialPage={initialPage} />
+      <PushPermissionPrompt />
+    </>
+  );
 }

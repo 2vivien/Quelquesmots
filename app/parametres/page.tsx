@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { openAuthPopup } from "@/lib/open-auth";
-import { DangerZone, DataExportCard, NotificationSettings, ProfileForm, useSettings } from "@/features/settings";
+import { DangerZone, DataExportCard, InstallAppCard, NotificationSettings, ProfileForm, useSettings } from "@/features/settings";
 
 /** Page des paramètres de profil et confidentialité (écran 11) — look Trugly. */
 export default function SettingsPage() {
@@ -60,6 +60,7 @@ export default function SettingsPage() {
         onSave={saveProfile}
         onAvatarChange={changeAvatar}
       />
+      <InstallAppCard />
       <DataExportCard />
       <DangerZone onSignOut={() => void signOutAndRedirect()} onDelete={() => void requestDeletion()} />
     </div>

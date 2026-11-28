@@ -1,8 +1,10 @@
 export { DataExportCard } from "./components/DataExportCard";
 export { DangerZone } from "./components/DangerZone";
+export { InstallAppCard } from "./components/InstallAppCard";
 export { NotificationSettings } from "./components/NotificationSettings";
 export { ProfileForm } from "./components/ProfileForm";
 export { PublishAsRadio } from "./components/PublishAsRadio";
+export { useAppInstall } from "./hooks/useAppInstall";
 export { useDataExport } from "./hooks/useDataExport";
 export { useSettings } from "./hooks/useSettings";
 export { profileSchema, type ProfileFormValues } from "./schemas/profile.schema";

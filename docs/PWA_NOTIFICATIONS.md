@@ -3,7 +3,8 @@
 ## Ce qui est en place
 
 - **Installation** : `app/manifest.ts` (`/manifest.webmanifest`) + icônes générées dans `public/icons/`
-  à partir du vrai logo (wordmark Newsreader + signature + plume) sur fond blanc.
+  à partir de la vraie plume « Quelques mots » seule, sur fond blanc à bords arrondis
+  (aucun texte dans l'icône).
   `icon-*.png` pour PC/Android/iOS/tablettes, `maskable-*.png` pour les lanceurs Android,
   `apple-touch-icon.png` et splash iOS.
 - **Hors-ligne** : `public/sw.js` (cache du shell, jamais de `/api/*`), page `/offline`.

@@ -1,1 +1,1 @@
-Icônes générées par scripts/generate-pwa-icons.mjs à partir du logo officiel (Newsreader + plume).
+Icônes générées par scripts/generate-pwa-icons.mjs : plume officielle sur fond blanc à bords arrondis, sans texte.

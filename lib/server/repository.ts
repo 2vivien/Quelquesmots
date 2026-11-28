@@ -530,11 +530,22 @@ export async function upsertDraft(draft: Partial<PostRecord> & { authorId: strin
   if (!author) throw new Error("Auteur introuvable.");
   const now = new Date();
 
-  // Édition d'un brouillon existant
+  // Édition d'un brouillon ou d'un texte déjà publié (le statut reste inchangé).
   if (draft.id) {
-    const existingRows = await db.select(postColumns).from(posts).where(and(eq(posts.id, draft.id), eq(posts.authorId, draft.authorId), eq(posts.status, "DRAFT"))).limit(1);
-    if (existingRows.length === 0) throw new Error("Brouillon introuvable.");
+    const existingRows = await db
+      .select(postColumns)
+      .from(posts)
+      .where(and(
+        eq(posts.id, draft.id),
+        eq(posts.authorId, draft.authorId),
+        inArray(posts.status, ["DRAFT", "PUBLISHED"]),
+      ))
+      .limit(1);
+    if (existingRows.length === 0) throw new Error("Texte introuvable ou non modifiable.");
     const existing = existingRows[0]!;
+    if (existing.status === "PUBLISHED" && existing.moderationLocked) {
+      throw new Error("Ce texte est verrouillé par la modération.");
+    }
     await db.transaction(async (tx) => {
       await tx.update(posts).set({
         title: draft.title ?? existing.title,
@@ -560,8 +571,10 @@ export async function upsertDraft(draft: Partial<PostRecord> & { authorId: strin
         await replacePostTags(tx, existing.id, draft.tagIds);
       }
     });
+    // Le titre/extrait d'un texte publié peuvent être mis en cache dans le catalogue.
+    if (existing.status === "PUBLISHED") await invalidateCatalog();
     const updated = await getPostById(existing.id);
-    if (!updated) throw new Error("Brouillon devenu indisponible.");
+    if (!updated) throw new Error("Texte devenu indisponible.");
     return updated;
   }
 

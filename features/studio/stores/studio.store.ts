@@ -10,6 +10,8 @@ interface StudioState extends StudioFields {
 }
 
 export interface StudioFields {
+  /** `edit` = texte publié en cours de modification (pas de re-publication). */
+  mode: "draft" | "edit";
   draftId: string | null;
   title: string;
   contentJson: TiptapDoc;
@@ -29,6 +31,7 @@ const EMPTY_DOC: TiptapDoc = { type: "doc", content: [{ type: "paragraph" }] };
 
 /** Store Zustand de l'état d'interface et du brouillon actif du Studio. */
 export const useStudioStore = create<StudioState>((set) => ({
+  mode: "draft",
   draftId: null,
   title: "",
   contentJson: EMPTY_DOC,
@@ -42,6 +45,7 @@ export const useStudioStore = create<StudioState>((set) => ({
   setField: (key, value) => set({ [key]: value }),
   reset: (initial) =>
     set({
+      mode: initial?.mode ?? "draft",
       draftId: initial?.draftId ?? null,
       title: initial?.title ?? "",
       contentJson: initial?.contentJson ?? EMPTY_DOC,

@@ -22,12 +22,27 @@ export function StudioScreen({ draftId }: { draftId?: string }) {
   const { saveNow, applyDoc } = useStudioDraft(draftId);
   const { publishing, publish } = usePublish(saveNow);
   const ready = store.loadStatus === "ready";
+  const editing = store.mode === "edit";
   const bodyLength = countGraphemes(store.contentText);
   const canPublish = ready && store.title.trim().length >= 3 && bodyLength >= 20 && bodyLength <= STUDIO_LIMITS.BODY_MAX && store.themeIds.length >= 1 && store.themeIds.length <= 5;
 
   return (
     <div className="mx-auto max-w-[720px] space-y-6">
-      <StudioHeader saveStatus={store.saveStatus} previewOpen={store.previewOpen} canPublish={canPublish} onSave={() => void saveNow()} onTogglePreview={() => store.setField("previewOpen", !store.previewOpen)} onOpenPublish={() => store.setField("publishOpen", true)} />
+      <StudioHeader
+        saveStatus={store.saveStatus}
+        previewOpen={store.previewOpen}
+        canPublish={canPublish}
+        editing={editing}
+        viewHref={store.draftId ? `/mots/${store.draftId}` : "/"}
+        onSave={() => void saveNow()}
+        onTogglePreview={() => store.setField("previewOpen", !store.previewOpen)}
+        onOpenPublish={() => store.setField("publishOpen", true)}
+      />
+      {editing ? (
+        <p className="rounded-2xl border-2 border-encre bg-ciel px-4 py-2.5 text-[13px] font-semibold text-encre shadow-[2px_2px_0_0_var(--color-ink-jar)]">
+          Vous modifiez un texte déjà publié. Les changements sont enregistrés automatiquement, sans nouvelle notification.
+        </p>
+      ) : null}
       {store.previewOpen ? (
         <PreviewPane title={store.title} contentJson={store.contentJson} tags={store.themeIds.map((id) => themes.find((t) => t.id === id)?.name ?? id)} />
       ) : (
@@ -43,7 +58,9 @@ export function StudioScreen({ draftId }: { draftId?: string }) {
           </div>
         </div>
       )}
-      <PublishDialog open={store.publishOpen} title={store.title} publishing={publishing} onCancel={() => store.setField("publishOpen", false)} onConfirm={() => void publish()} />
+      {!editing ? (
+        <PublishDialog open={store.publishOpen} title={store.title} publishing={publishing} onCancel={() => store.setField("publishOpen", false)} onConfirm={() => void publish()} />
+      ) : null}
     </div>
   );
 }

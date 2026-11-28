@@ -28,7 +28,8 @@ export function buildDraftPayload(
     excerpt,
     contentJson: cleanJson,
     contentText: plain,
-    tagIds: state.themeIds,
+    // En édition d'un texte publié, on ne touche pas aux tags éditoriaux existants.
+    tagIds: state.mode === "edit" ? undefined : state.themeIds,
     themeIds: state.themeIds,
     visibility: state.visibility,
   };

@@ -8,6 +8,8 @@ interface StudioHeaderProps {
   saveStatus: SaveStatus;
   previewOpen: boolean;
   canPublish: boolean;
+  editing?: boolean;
+  viewHref?: string;
   onSave: () => void;
   onTogglePreview: () => void;
   onOpenPublish: () => void;
@@ -41,9 +43,15 @@ export function StudioHeader(props: StudioHeaderProps) {
           <Eye size={15} strokeWidth={1.75} aria-hidden="true" />
           <span className="whitespace-nowrap">{props.previewOpen ? "Éditer" : "Aperçu"}</span>
         </button>
-        <button type="button" disabled={!props.canPublish} onClick={props.onOpenPublish} className="btn-noir !min-h-[40px] !px-5 !text-sm disabled:opacity-40">
-          Publier
-        </button>
+        {props.editing ? (
+          <Link href={props.viewHref ?? "/"} className="btn-noir !min-h-[40px] !px-5 !text-sm">
+            Voir le texte
+          </Link>
+        ) : (
+          <button type="button" disabled={!props.canPublish} onClick={props.onOpenPublish} className="btn-noir !min-h-[40px] !px-5 !text-sm disabled:opacity-40">
+            Publier
+          </button>
+        )}
       </div>
     </header>
   );

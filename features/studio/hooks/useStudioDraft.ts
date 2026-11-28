@@ -51,6 +51,7 @@ export function useStudioDraft(initialDraftId?: string) {
           return;
         }
         state.reset({
+          mode: post.status === "PUBLISHED" ? "edit" : "draft",
           draftId: post.id,
           title: post.title === "Sans titre" ? "" : post.title,
           contentJson: post.contentJson,

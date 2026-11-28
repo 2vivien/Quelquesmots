@@ -78,7 +78,15 @@ self.addEventListener("push", (event) => {
     data: { url: data.url || "/notifications", notificationId: data.notificationId || null },
     vibrate: [80, 40, 80],
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  // iOS (16.4+) met à jour le badge de l'icône même quand l'app est fermée.
+  const badgeTask = typeof data.badge === "number" && typeof self.navigator?.setAppBadge === "function"
+    ? self.navigator.setAppBadge(data.badge).catch(() => {})
+    : Promise.resolve();
+  // Safari exige qu'un push affiche toujours une notification visible.
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(title, options),
+    badgeTask,
+  ]));
 });
 
 self.addEventListener("notificationclick", (event) => {

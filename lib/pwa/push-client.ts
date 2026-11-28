@@ -102,11 +102,16 @@ type BadgeNavigator = Navigator & {
   clearAppBadge?: () => Promise<void>;
 };
 
-/** Badge de l'icône (Chrome/Edge/Android) — plafonné à 99, sans effet sur iOS. */
+/**
+ * Badge de l'icône (Windows/macOS/ChromeOS, iOS 16.4+ installé, Safari 17 macOS).
+ * On passe le vrai compteur : le système affiche « 99+ » au-delà de 99.
+ * Si on plafonnait à 99 soi-même, le « + » n'apparaîtrait jamais.
+ * Android n'affiche pas de chiffre (juste un point lié aux notifications).
+ */
 export function setAppBadgeCount(count: number): void {
   if (typeof navigator === "undefined") return;
   const nav = navigator as BadgeNavigator;
-  const value = Math.min(99, Math.max(0, Math.floor(count)));
+  const value = Math.max(0, Math.floor(count));
   const task = value === 0 ? nav.clearAppBadge?.() : nav.setAppBadge?.(value);
   void task?.catch(() => {});
 }

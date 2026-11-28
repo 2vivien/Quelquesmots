@@ -47,11 +47,19 @@ heures avec `Authorization: Bearer $CRON_SECRET`. Le secret GitHub doit avoir la
 
 ## Limites connues
 
-- iOS : Web Push ne fonctionne que sur **iOS 16.4+** et lorsque le site est **ajouté à l'écran
-  d'accueil**. Safari n'expose pas `setAppBadge()` ; le badge est alors fourni dans la charge
-  utile push (`badge`) lorsqu'il est pris en charge par la version du système.
-- Android : le badge du lanceur dépend du lanceur système et de Chrome ; l'API web
-  `setAppBadge()` est utilisée quand elle est disponible.
+- **Badge numérique 1 → 99+** : on passe le **vrai** compteur à `setAppBadge()` (pas de
+  plafonnement à 99 côté code), c'est le système qui affiche « 99+ » au-delà. Fonctionne sur
+  Windows/macOS/ChromeOS (Chrome/Edge installé), Safari iOS/iPadOS **16.4+** pour une app
+  ajoutée à l'écran d'accueil **avec permission notifications acceptée**, et Safari 17 sur macOS.
+  Firefox et Chrome Android n'affichent pas de chiffre.
+- **Android** : Chrome n'implémente pas le badge numérique — le lanceur affiche seulement un
+  **point** tant qu'il reste des notifications non lues dans le tiroir. Le service worker met
+  aussi le badge à jour en arrière-plan à chaque push (`self.navigator.setAppBadge`).
+- **Push hors application** : oui, les notifications arrivent même quand l'app est fermée,
+  grâce au service worker. Sur iPhone/iPad, cela exige iOS 16.4+, l'ajout à l'écran d'accueil
+  et l'ouverture depuis cette icône avant d'accepter la permission. Safari n'autorise ni les
+  images ni les boutons d'action dans les notifications, et exige qu'un push affiche toujours
+  une notification visible (c'est le cas ici).
 - Les relances ne sont envoyées qu'aux lecteurs ayant un abonnement push actif : pas de spam
   pour les simples visiteurs. Les notifications enregistrées dans l'app restent visibles à
   tous dans la page `/notifications`.

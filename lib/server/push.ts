@@ -56,11 +56,11 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
     url: payload.url,
     tag: payload.tag ?? `qm-${Date.now()}`,
     icon: "/icons/icon-192.png",
-    // `badge` numérique = badge du launcher iOS ; `badgeIcon` = icône mono Android.
-    badge: Math.min(99, Math.max(0, payload.badgeCount ?? 0)),
+    // `badge` = compteur réel : le système affiche « 99+ » au-delà de 99.
+    // `badgeIcon` = icône mono utilisée par Android.
+    badge: Math.max(0, payload.badgeCount ?? 0),
     badgeIcon: "/icons/badge-72.png",
     notificationId: payload.notificationId ?? null,
-    badgeCount: Math.min(99, Math.max(0, payload.badgeCount ?? 0)),
   });
 
   const results = await Promise.allSettled(

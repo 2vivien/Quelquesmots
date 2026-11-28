@@ -7,7 +7,7 @@ import { usePushNotifications } from "@/features/notifications";
 /** Carte des préférences push dans les paramètres (activation, test, désactivation). */
 export function NotificationSettings() {
   const { user } = useAuth();
-  const { enabled, checked, busy, turnOn, turnOff, sendTest } = usePushNotifications();
+  const { enabled, checked, busy, testBusy, turnOn, turnOff, sendTest } = usePushNotifications();
 
   if (!user || !checked) return null;
 
@@ -34,8 +34,8 @@ export function NotificationSettings() {
       <div className="flex flex-wrap gap-2">
         {enabled ? (
           <>
-            <button type="button" disabled={busy} onClick={() => void sendTest()} className="btn-jaune !min-h-[40px] !px-4 !text-[13px] disabled:opacity-60">
-              <Send size={15} aria-hidden="true" /> Envoyer un test
+            <button type="button" disabled={busy || testBusy} onClick={() => void sendTest()} className="btn-jaune !min-h-[40px] !px-4 !text-[13px] disabled:opacity-60">
+              <Send size={15} aria-hidden="true" /> {testBusy ? "Vérification…" : "Envoyer un test"}
             </button>
             <button type="button" disabled={busy} onClick={() => void turnOff()} className="btn-fantome !min-h-[40px] !px-4 !text-[13px] disabled:opacity-60">
               <BellOff size={15} aria-hidden="true" /> Désactiver
@@ -47,6 +47,10 @@ export function NotificationSettings() {
           </button>
         )}
       </div>
+      <p className="text-[12px] leading-relaxed text-muted">
+        Le test n&apos;est envoyé qu&apos;après vérification de l&apos;autorisation, de l&apos;abonnement
+        et de la configuration du serveur — aucun texte n&apos;est publié ni modifié.
+      </p>
     </section>
   );
 }

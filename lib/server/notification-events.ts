@@ -44,11 +44,11 @@ async function deliver(userId: string, entry: NotificationEntry, copy: PushCopy)
     actorId: entry.actorId ?? null,
     actorIds: entry.actorId ? [entry.actorId] : [],
     type: entry.type,
-    actorUsername: entry.actorUsername,
-    actorAvatarUrl: entry.actorAvatarUrl,
+    actorUsername: entry.actorUsername.slice(0, 32),
+    actorAvatarUrl: entry.actorAvatarUrl.slice(0, 512),
     postId: entry.postId ?? null,
     commentId: null,
-    postTitle: entry.postTitle ?? "",
+    postTitle: (entry.postTitle ?? "").slice(0, 120),
     readAt: null,
     createdAt: new Date(),
   });
@@ -123,7 +123,7 @@ const READ_REMINDERS: ReminderSpec[] = [
     markColumn: "reminded3dAt",
     ageMs: 3 * DAY_MS,
     title: "Vous avez manqué des textes sur Quelques mots",
-    body: () => "C'est le moment de lire quelque chose — il y a tant de mots à découvrir.",
+    body: () => "C'est le moment de lire quelque chose - il y a tant de mots à découvrir.",
     tag: "read-reminder-3d",
   },
 ];
@@ -152,25 +152,29 @@ async function runReadReminder(spec: ReminderSpec, now: Date): Promise<number> {
 
   let sent = 0;
   for (const [userId, group] of byUser) {
-    const target = group[0]!;
-    const pushed = await deliver(userId, {
-      userId,
-      type: spec.type,
-      actorUsername: BRAND_USERNAME,
-      actorAvatarUrl: BRAND_AVATAR,
-      postId: target.postId,
-      postTitle: target.postTitle,
-    }, {
-      title: spec.title,
-      body: spec.body(target.postTitle),
-      url: target.postId ? `/mots/${target.postId}` : "/notifications",
-      tag: `${spec.tag}-${userId}`,
-    });
-    if (pushed) sent += 1;
-    await db
-      .update(notifications)
-      .set({ [spec.markColumn]: now })
-      .where(inArray(notifications.id, group.map((row) => row.id)));
+    try {
+      const target = group[0]!;
+      const pushed = await deliver(userId, {
+        userId,
+        type: spec.type,
+        actorUsername: BRAND_USERNAME,
+        actorAvatarUrl: BRAND_AVATAR,
+        postId: target.postId,
+        postTitle: target.postTitle,
+      }, {
+        title: spec.title,
+        body: spec.body(target.postTitle),
+        url: target.postId ? `/mots/${target.postId}` : "/notifications",
+        tag: `${spec.tag}-${userId}`,
+      });
+      if (pushed) sent += 1;
+      await db
+        .update(notifications)
+        .set({ [spec.markColumn]: now })
+        .where(inArray(notifications.id, group.map((row) => row.id)));
+    } catch (error) {
+      console.error(`cron/notifications: ${spec.type} echoue pour un lecteur`, error);
+    }
   }
   return sent;
 }
@@ -195,6 +199,7 @@ async function runWriteReminders(now: Date, subscribedIds: string[]): Promise<{ 
   let inactive = 0;
 
   for (const user of eligible) {
+    try {
     const lastPosts = await db
       .select({ publishedAt: posts.publishedAt })
       .from(posts)
@@ -255,6 +260,9 @@ async function runWriteReminders(now: Date, subscribedIds: string[]): Promise<{ 
         daily += 1;
       }
     }
+    } catch (error) {
+      console.error("cron/notifications: write reminder echoue pour un lecteur", error);
+    }
   }
   return { daily, inactive };
 }
@@ -266,9 +274,30 @@ export async function runNotificationReminders(now = new Date()): Promise<{
   writeDaily: number;
   writeInactive: number;
 }> {
-  const subscribedIds = await getSubscribedUserIds();
-  const read24h = await runReadReminder(READ_REMINDERS[0]!, now);
-  const read3d = await runReadReminder(READ_REMINDERS[1]!, now);
-  const { daily, inactive } = await runWriteReminders(now, subscribedIds);
+  let subscribedIds: string[] = [];
+  try {
+    subscribedIds = await getSubscribedUserIds();
+  } catch (error) {
+    console.error("cron/notifications: getSubscribedUserIds echoue", error);
+  }
+  let read24h = 0;
+  let read3d = 0;
+  let daily = 0;
+  let inactive = 0;
+  try {
+    read24h = await runReadReminder(READ_REMINDERS[0]!, now);
+  } catch (error) {
+    console.error("cron/notifications: read24h echoue", error);
+  }
+  try {
+    read3d = await runReadReminder(READ_REMINDERS[1]!, now);
+  } catch (error) {
+    console.error("cron/notifications: read3d echoue", error);
+  }
+  try {
+    ({ daily, inactive } = await runWriteReminders(now, subscribedIds));
+  } catch (error) {
+    console.error("cron/notifications: write reminders echouent", error);
+  }
   return { read24h, read3d, writeDaily: daily, writeInactive: inactive };
 }

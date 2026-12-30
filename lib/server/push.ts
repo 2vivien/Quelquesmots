@@ -18,10 +18,21 @@ const privateKey = process.env.VAPID_PRIVATE_KEY;
 const subject = process.env.VAPID_SUBJECT ?? "mailto:bonjour@quelquemots.fr";
 
 let configured = false;
+let configureFailed = false;
 
 function configure(): boolean {
   if (!publicKey || !privateKey || configured) return Boolean(publicKey && privateKey);
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  if (configureFailed) return false;
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+  } catch (error) {
+    configureFailed = true;
+    console.error(
+      "push: cles VAPID invalides, envoi desactive",
+      error instanceof Error ? error.message : error,
+    );
+    return false;
+  }
   configured = true;
   return true;
 }

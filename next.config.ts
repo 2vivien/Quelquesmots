@@ -3,7 +3,7 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const nextConfig = (phase: string): NextConfig => ({
   // Serveur de développement : sortie isolée (.next-dev).
-  // Production (build/start) : sortie standard (.next) — la même qu'avant.
+  // Production (build/start) : sortie standard (.next) - la même qu'avant.
   distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
   reactStrictMode: true,
   eslint: {
@@ -29,9 +29,10 @@ const nextConfig = (phase: string): NextConfig => ({
     ],
   },
   transpilePackages: ['motion'],
+  serverExternalPackages: ['web-push'],
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
-    // Do not modify—file watching is disabled to prevent flickering during agent edits.
+    // Do not modify - file watching is disabled to prevent flickering during agent edits.
     if (dev && process.env.DISABLE_HMR === 'true') {
       config.watchOptions = {
         ignored: /.*/,
